@@ -1,0 +1,379 @@
+index_html = """<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RG Barber - Agendamento Online</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent: #d4af37;
+            --text-color: #ffffff;
+            --text-sub: #b0b0b0;
+            --border: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--accent);
+            margin: 0;
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: var(--text-sub);
+            margin: 5px 0 0 0;
+            font-size: 0.9rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: #2a2a2a;
+            color: var(--text-color);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--text-sub);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #2a2a2a;
+            border: 1px solid var(--border);
+            color: var(--text-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: #2a2a2a;
+            color: var(--accent);
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .btn-export {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>RG BARBER</h1>
+        <p>Agendamentos Online & Gestão Integrada</p>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('cliente')">Agendar Serviço</button>
+        <button class="tab-btn" onclick="switchTab('admin')">Painel RG Barber</button>
+    </div>
+
+    <!-- ÁREA DO CLIENTE -->
+    <div id="cliente" class="section active">
+        <form id="bookingForm" onsubmit="handleBooking(event)">
+            <div class="form-group">
+                <label for="nome">Nome Completo:</label>
+                <input type="text" id="nome" required placeholder="Ex: João Silva">
+            </div>
+
+            <div class="form-group">
+                <label for="telefone">Seu Número de WhatsApp:</label>
+                <input type="tel" id="telefone" required placeholder="Ex: 841234567">
+            </div>
+
+            <div class="form-group">
+                <label for="servico">Selecione o Serviço:</label>
+                <select id="servico" required onchange="updatePrice()">
+                    <option value="" data-price="0">Escolha um serviço...</option>
+                    <option value="Só Barba" data-price="200">Só Barba - 200 MT (20 min)</option>
+                    <option value="Só Alinhamento" data-price="150">Só Alinhamento - 150 MT (15 min)</option>
+                    <option value="Corte Completo" data-price="300">Corte Completo - 300 MT (35 min)</option>
+                    <option value="Corte + Barba" data-price="450">Corte + Barba - 450 MT (50 min)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data">Data do Agendamento:</label>
+                <input type="date" id="data" required>
+            </div>
+
+            <div class="form-group">
+                <label for="hora">Horário:</label>
+                <input type="time" id="hora" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Confirmar e Enviar via WhatsApp ✂️</button>
+        </form>
+    </div>
+
+    <!-- PAINEL ADMINISTRATIVO -->
+    <div id="admin" class="section">
+        <div class="stats">
+            <div class="stat-card">
+                <span style="color: var(--text-sub); font-size: 0.8rem;">Atendimentos</span>
+                <h3 id="totalAgendamentos">0</h3>
+            </div>
+            <div class="stat-card">
+                <span style="color: var(--text-sub); font-size: 0.8rem;">Faturamento Previsto</span>
+                <h3 id="totalFaturamento">0 MT</h3>
+            </div>
+        </div>
+
+        <h3 style="color: var(--accent); margin-bottom: 10px;">Agendamentos Registados</h3>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Contato</th>
+                        <th>Serviço</th>
+                        <th>Data/Hora</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody id="agendamentosTable">
+                    <!-- Preenchido via JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <button class="btn-export" onclick="exportData()">Exportar Relatório (JSON/CSV)</button>
+    </div>
+</div>
+
+<script>
+    const RG_WHATSAPP = "878054158";
+
+    // Navegação por abas
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        
+        if(tabId === 'cliente') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            renderAdminPanel();
+        }
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // Processa o Agendamento
+    function handleBooking(event) {
+        event.preventDefault();
+
+        const nome = document.getElementById('nome').value;
+        const telefone = document.getElementById('telefone').value;
+        const servicoSelect = document.getElementById('servico');
+        const servico = servicoSelect.value;
+        const preco = servicoSelect.options[servicoSelect.selectedIndex].getAttribute('data-price');
+        const data = document.getElementById('data').value;
+        const hora = document.getElementById('hora').value;
+
+        const novoAgendamento = {
+            id: Date.now(),
+            nome,
+            telefone,
+            servico,
+            preco: parseInt(preco),
+            data,
+            hora
+        };
+
+        // Guarda no LocalStorage (Armazenamento do Navegador)
+        let agendamentos = JSON.parse(localStorage.getItem('rg_barber_agendamentos') || '[]');
+        agendamentos.push(novoAgendamento);
+        localStorage.setItem('rg_barber_agendamentos', JSON.stringify(agendamentos));
+
+        // Redireciona para o WhatsApp da RG Barber com mensagem preenchida
+        const mensagem = `Olá, RG Barber! Gostaria de confirmar o meu agendamento:%0A%0A` +
+                         `👤 *Cliente:* ${nome}%0A` +
+                         `📱 *Contato:* ${telefone}%0A` +
+                         `✂️ *Serviço:* ${servico}%0A` +
+                         `📅 *Data:* ${data}%0A` +
+                         `⏰ *Hora:* ${hora}%0A` +
+                         `💰 *Valor:* ${preco} MT`;
+
+        const urlWhatsApp = `https://wa.me/${RG_WHATSAPP}?text=${mensagem}`;
+
+        alert("Agendamento registado com sucesso! Redirecionando para o WhatsApp da RG Barber...");
+        window.open(urlWhatsApp, '_blank');
+
+        document.getElementById('bookingForm').reset();
+    }
+
+    // Atualiza o painel de administração
+    function renderAdminPanel() {
+        let agendamentos = JSON.parse(localStorage.getItem('rg_barber_agendamentos') || '[]');
+        const tableBody = document.getElementById('agendamentosTable');
+        tableBody.innerHTML = '';
+
+        let totalValor = 0;
+
+        agendamentos.forEach(item => {
+            totalValor += item.preco;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${item.nome}</td>
+                <td>${item.telefone}</td>
+                <td>${item.servico}</td>
+                <td>${item.data} às ${item.hora}</td>
+                <td>${item.preco} MT</td>
+            `;
+            tableBody.appendChild(tr);
+        });
+
+        document.getElementById('totalAgendamentos').innerText = agendamentos.length;
+        document.getElementById('totalFaturamento').innerText = totalValor + ' MT';
+    }
+
+    // Exporta os dados
+    function exportData() {
+        let agendamentos = localStorage.getItem('rg_barber_agendamentos') || '[]';
+        const blob = new Blob([agendamentos], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `relatorio_rg_barber_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    }
+
+    // Define a data mínima como hoje
+    document.getElementById('data').min = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(index_html)
+
+print("Página Web da RG Barber criada com sucesso.")
