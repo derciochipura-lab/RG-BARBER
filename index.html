@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+index_html_v5 = """<!DOCTYPE html>
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
@@ -229,12 +229,12 @@
     </form>
 
     <div class="footer-note">
-        RG Barber &copy; Agendamentos Diretos via WhatsApp (878054158)
+        RG Barber &copy; Agendamentos Diretos via WhatsApp (874055437)
     </div>
 </div>
 
 <script>
-    const RG_WHATSAPP = "878054158";
+    const RG_WHATSAPP = "874055437";
 
     // Preenche as opções de Dia (1 a 31), Mês e Ano
     const selectDia = document.getElementById('dia');
@@ -346,3 +346,9 @@
 
 </body>
 </html>
+"""
+
+with open("index-v5.html", "w", encoding="utf-8") as f:
+    f.write(index_html_v5)
+
+print("Versão 5 com número atualizado criada com sucesso.")
