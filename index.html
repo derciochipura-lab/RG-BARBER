@@ -102,6 +102,15 @@
             box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
         }
 
+        .row-3 {
+            display: flex;
+            gap: 10px;
+        }
+
+        .row-3 > div {
+            flex: 1;
+        }
+
         .error-message {
             display: none;
             background: rgba(255, 77, 77, 0.15);
@@ -177,14 +186,43 @@
             </select>
         </div>
 
+        <!-- SELEÇÃO DE DATA FACILITADA (Dia, Mês, Ano) -->
         <div class="form-group">
-            <label for="data">Data do Agendamento:</label>
-            <input type="date" id="data" required onchange="clearError()">
+            <label>Data do Agendamento:</label>
+            <div class="row-3">
+                <div>
+                    <select id="dia" required onchange="clearError()"></select>
+                </div>
+                <div>
+                    <select id="mes" required onchange="clearError()"></select>
+                </div>
+                <div>
+                    <select id="ano" required onchange="clearError()"></select>
+                </div>
+            </div>
+        </div>
+
+        <!-- SELEÇÃO DE PERÍODO E HORÁRIO SIMPLIFICADO -->
+        <div class="form-group">
+            <label for="periodo">Período do Dia:</label>
+            <select id="periodo" required onchange="clearError()">
+                <option value="">Escolha o período...</option>
+                <option value="Manhã (00h - 11h)">Manhã (00h - 11h)</option>
+                <option value="Tarde (12h - 17h)">Tarde (12h - 17h)</option>
+                <option value="Noite (18h - 23h)">Noite (18h - 23h)</option>
+            </select>
         </div>
 
         <div class="form-group">
-            <label for="hora">Horário Pretendido:</label>
-            <input type="time" id="hora" required onchange="clearError()">
+            <label>Horário Exato:</label>
+            <div class="row-3">
+                <div style="flex: 2;">
+                    <select id="hora" required onchange="clearError()"></select>
+                </div>
+                <div style="flex: 2;">
+                    <select id="minuto" required onchange="clearError()"></select>
+                </div>
+            </div>
         </div>
 
         <button type="submit" class="btn-submit">Solicitar Agendamento via WhatsApp ✂️</button>
@@ -197,6 +235,45 @@
 
 <script>
     const RG_WHATSAPP = "878054158";
+
+    // Preenche as opções de Dia (1 a 31), Mês e Ano
+    const selectDia = document.getElementById('dia');
+    selectDia.innerHTML = '<option value="">Dia</option>';
+    for (let d = 1; d <= 31; d++) {
+        let val = d < 10 ? '0' + d : d;
+        selectDia.innerHTML += `<option value="${val}">${val}</option>`;
+    }
+
+    const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    const selectMes = document.getElementById('mes');
+    selectMes.innerHTML = '<option value="">Mês</option>';
+    meses.forEach((m, idx) => {
+        let val = (idx + 1) < 10 ? '0' + (idx + 1) : (idx + 1);
+        selectMes.innerHTML += `<option value="${val}">${m}</option>`;
+    });
+
+    const selectAno = document.getElementById('ano');
+    const anoAtual = new Date().getFullYear();
+    selectAno.innerHTML = '<option value="">Ano</option>';
+    for (let a = anoAtual; a <= anoAtual + 1; a++) {
+        selectAno.innerHTML += `<option value="${a}">${a}</option>`;
+    }
+
+    // Preenche a Hora de 00 até 23
+    const selectHora = document.getElementById('hora');
+    selectHora.innerHTML = '<option value="">Hora (00 - 23)</option>';
+    for (let h = 0; h <= 23; h++) {
+        let val = h < 10 ? '0' + h : h;
+        selectHora.innerHTML += `<option value="${val}">${val}h</option>`;
+    }
+
+    // Preenche os Minutos de 00 até 59
+    const selectMinuto = document.getElementById('minuto');
+    selectMinuto.innerHTML = '<option value="">Minutos (00 - 59)</option>';
+    for (let m = 0; m < 60; m += 5) {
+        let val = m < 10 ? '0' + m : m;
+        selectMinuto.innerHTML += `<option value="${val}">${val} min</option>`;
+    }
 
     function clearError() {
         const errorDiv = document.getElementById('errorAlert');
@@ -212,42 +289,52 @@
         const servicoSelect = document.getElementById('servico');
         const servico = servicoSelect.value;
         const preco = servicoSelect.options[servicoSelect.selectedIndex].getAttribute('data-price');
-        const data = document.getElementById('data').value;
-        const hora = document.getElementById('hora').value;
+        
+        const dia = document.getElementById('dia').value;
+        const mes = document.getElementById('mes').value;
+        const ano = document.getElementById('ano').value;
+        const dataFormatada = `${dia}/${mes}/${ano}`;
 
-        // Recupera os agendamentos já salvos no navegador
+        const periodo = document.getElementById('periodo').value;
+        const hora = document.getElementById('hora').value;
+        const minuto = document.getElementById('minuto').value;
+        const horarioFormatado = `${hora}:${minuto}`;
+
+        // Recupera os agendamentos salvos
         let agendamentos = JSON.parse(localStorage.getItem('rg_barber_agendamentos') || '[]');
 
-        // Verifica se já existe agendamento na mesma data e horário
-        const conflito = agendamentos.find(item => item.data === data && item.hora === hora);
+        // Verifica se o horário já está ocupado no mesmo dia
+        const conflito = agendamentos.find(item => item.data === dataFormatada && item.hora === horarioFormatado);
 
         if (conflito) {
             const errorDiv = document.getElementById('errorAlert');
-            errorDiv.innerText = `⚠️ O horário das ${hora} no dia ${data} já está ocupado! Por favor, escolha outro horário ou outra data.`;
+            errorDiv.innerText = `⚠️ O horário das ${horarioFormatado} no dia ${dataFormatada} já está ocupado! Por favor, escolha outro horário ou data.`;
             errorDiv.style.display = 'block';
             return;
         }
 
-        // Se estiver livre, grava o agendamento
+        // Salva se estiver livre
         const novoAgendamento = {
             id: Date.now(),
             nome,
             telefone,
             servico,
-            data,
-            hora
+            data: dataFormatada,
+            hora: horarioFormatado,
+            periodo
         };
 
         agendamentos.push(novoAgendamento);
         localStorage.setItem('rg_barber_agendamentos', JSON.stringify(agendamentos));
 
-        // Envia os dados para o WhatsApp do barbeiro
+        // Envia a mensagem completa via WhatsApp
         const mensagem = `Olá, RG Barber! Gostaria de agendar um serviço:%0A%0A` +
                          `👤 *Cliente:* ${nome}%0A` +
                          `📱 *Contato:* ${telefone}%0A` +
                          `✂️ *Serviço:* ${servico}%0A` +
-                         `📅 *Data:* ${data}%0A` +
-                         `⏰ *Hora:* ${hora}%0A` +
+                         `📅 *Data:* ${dataFormatada}%0A` +
+                         `🌅 *Período:* ${periodo}%0A` +
+                         `⏰ *Hora:* ${horarioFormatado}%0A` +
                          `💰 *Valor:* ${preco} MT`;
 
         const urlWhatsApp = `https://wa.me/${RG_WHATSAPP}?text=${mensagem}`;
@@ -255,9 +342,6 @@
         window.open(urlWhatsApp, '_blank');
         document.getElementById('bookingForm').reset();
     }
-
-    // Bloqueia seleções de datas passadas
-    document.getElementById('data').min = new Date().toISOString().split('T')[0];
 </script>
 
 </body>
